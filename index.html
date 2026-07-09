@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Clientes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group.full {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-group.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        button.danger {
+            background-color: #f44336;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        button.danger:hover {
+            background-color: #da190b;
+        }
+        
+        button.secondary {
+            background-color: #2196F3;
+        }
+        
+        button.secondary:hover {
+            background-color: #0b7dda;
+        }
+        
+        button.success {
+            background-color: #4CAF50;
+        }
+        
+        button.success:hover {
+            background-color: #45a049;
+        }
+        
+        button.small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th {
+            background-color: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border: 1px solid #ddd;
+            color: #333;
+        }
+        
+        td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            color: #333;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .total-row {
+            background-color: #e8f5e9;
+            font-weight: bold;
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #ddd;
+        }
+        
+        .summary-box {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 3px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .summary-box.alert {
+            border-left-color: #f44336;
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .summary-box.alert .summary-value {
+            color: #f44336;
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .cliente-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        
+        .cliente-header {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cliente-nome {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        .cliente-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .form-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .form-section h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #333;
+        }
+        
+        .form-section h3 {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #555;
+            margin-top: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 5px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Controle de Clientes</h1>
+        
+        <!-- Formulário de Novo Cliente -->
+        <div class="form-section">
+            <h2>Adicionar Novo Cliente</h2>
+            
+            <div class="form-group">
+                <div>
+                    <label for="nomeCliente">Nome do Cliente:</label>
+                    <input type="text" id="nomeCliente" placeholder="Ex: João Silva">
+                </div>
+            </div>
+            
+            <h3>Produtos/Itens</h3>
+            <table id="tabelaItems" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th class="text-right">Valor (R$)</th>
+                        <th class="text-center">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyItems"></tbody>
+            </table>
+            
+            <div class="form-group three">
+                <div>
+                    <label for="descricaoItem">Descrição do Produto:</label>
+                    <input type="text" id="descricaoItem" placeholder="Ex: Corolla">
+                </div>
+                <div>
+                    <label for="valorItem">Valor (R$):</label>
+                    <input type="number" id="valorItem" placeholder="0" step="0.01" oninput="formatarValor(this)">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button onclick="adicionarItem()" style="width: 100%;">+ Adicionar Produto</button>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button onclick="salvarCliente()">✓ Salvar Cliente</button>
+                <button class="secondary small" onclick="limparFormulario()">Limpar Tudo</button>
+            </div>
+        </div>
+        
+        <!-- Lista de Clientes -->
+        <div id="listaClientes"></div>
+        
+        <!-- Resumo Geral -->
+        <div class="summary" id="summaryGeral" style="display: none;">
+            <div class="summary-box">
+                <div class="summary-label">Total de Clientes</div>
+                <div class="summary-value" id="totalClientes">0</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label">Total Geral (R$)</div>
+                <div class="summary-value" id="totalGeral">R$ 0,00</div>
+            </div>
+            <div class="summary-box">
+                <div class="summary-label">Total Pago (R$)</div>
+                <div class="summary-value" id="totalPago">R$ 0,00</div>
+            </div>
+            <div class="summary-box alert">
+                <div class="summary-label">Saldo Total Devedor (R$)</div>
+                <div class="summary-value" id="saldoTotalDevedor">R$ 0,00</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para Adicionar Produto -->
+    <div id="modalAdicionarProduto" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalAdicionarProduto')">&times;</span>
+            <div class="modal-header">Adicionar Produto ao Cliente</div>
+            
+            <div class="form-group full">
+                <label for="descricaoProdutoModal">Descrição:</label>
+                <input type="text" id="descricaoProdutoModal" placeholder="Ex: Corolla">
+            </div>
+            
+            <div class="form-group full">
+                <label for="valorProdutoModal">Valor (R$):</label>
+                <input type="number" id="valorProdutoModal" placeholder="0" step="0.01" oninput="formatarValor(this)">
+            </div>
+            
+            <div class="modal-buttons">
+                <button onclick="salvarProdutoModal()">Salvar</button>
+                <button class="secondary" onclick="fecharModal('modalAdicionarProduto')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para Registrar Pagamento -->
+    <div id="modalPagamento" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal('modalPagamento')">&times;</span>
+            <div class="modal-header">Registrar Pagamento</div>
+            
+            <div class="form-group full">
+                <label for="dataPagamentoModal">Data do Pagamento:</label>
+                <input type="date" id="dataPagamentoModal">
+            </div>
+            
+            <div class="form-group full">
+                <label for="valorPagamentoModal">Valor a Pagar (R$):</label>
+                <input type="number" id="valorPagamentoModal" placeholder="0" step="0.01" oninput="formatarValor(this)">
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="success" onclick="salvarPagamentoModal()">Confirmar Pagamento</button>
+                <button class="secondary" onclick="fecharModal('modalPagamento')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let clientes = [];
+        let itemsTemporarios = [];
+        let clienteEmEdicao = null;
+        
+        // Carregar dados do localStorage
+        function carregarDados() {
+            try {
+                const dados = localStorage.getItem('clientesData');
+                if (dados) {
+                    clientes = JSON.parse(dados);
+                } else {
+                    clientes = [];
+                }
+            } catch (e) {
+                console.error('Erro ao carregar dados:', e);
+                clientes = [];
+            }
+            renderizarClientes();
+        }
+        
+        // Salvar dados no localStorage
+        function salvarDados() {
+            try {
+                localStorage.setItem('clientesData', JSON.stringify(clientes));
+                console.log('Dados salvos com sucesso');
+            } catch (e) {
+                console.error('Erro ao salvar dados:', e);
+                alert('Erro ao salvar dados!');
+            }
+        }
+        
+        // Formatar valor automaticamente
+        function formatarValor(input) {
+            let valor = input.value.replace(/[^\d]/g, '');
+            if (valor.length > 0) {
+                valor = (parseInt(valor) / 100).toFixed(2);
+                input.value = valor;
+            }
+        }
+        
+        // Adicionar item temporário
+        function adicionarItem() {
+            const descricao = document.getElementById('descricaoItem').value.trim();
+            const valor = parseFloat(document.getElementById('valorItem').value);
+            
+            if (!descricao || !valor || valor <= 0) {
+                alert('Preencha descrição e valor válido');
+                return;
+            }
+            
+            itemsTemporarios.push({
+                id: Date.now(),
+                descricao: descricao,
+                valor: valor
+            });
+            
+            document.getElementById('descricaoItem').value = '';
+            document.getElementById('valorItem').value = '';
+            document.getElementById('descricaoItem').focus();
+            renderizarItems();
+        }
+        
+        // Renderizar items temporários
+        function renderizarItems() {
+            const tabela = document.getElementById('tabelaItems');
+            const tbody = document.getElementById('bodyItems');
+            
+            if (itemsTemporarios.length === 0) {
+                tabela.style.display = 'none';
+                return;
+            }
+            
+            tabela.style.display = 'table';
+            tbody.innerHTML = '';
+            
+            let total = 0;
+            itemsTemporarios.forEach(item => {
+                total += item.valor;
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${item.descricao}</td>
+                    <td class="text-right">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>
+                    <td class="text-center"><button class="danger" onclick="removerItem(${item.id})">Remover</button></td>
+                `;
+            });
+            
+            const rowTotal = tbody.insertRow();
+            rowTotal.className = 'total-row';
+            rowTotal.innerHTML = `
+                <td><strong>TOTAL</strong></td>
+                <td class="text-right"><strong>R$ ${total.toFixed(2).replace('.', ',')}</strong></td>
+                <td></td>
+            `;
+        }
+        
+        // Remover item temporário
+        function removerItem(id) {
+            itemsTemporarios = itemsTemporarios.filter(item => item.id !== id);
+            renderizarItems();
+        }
+        
+        // Salvar cliente
+        function salvarCliente() {
+            const nome = document.getElementById('nomeCliente').value.trim();
+            
+            if (!nome) {
+                alert('Digite o nome do cliente');
+                return;
+            }
+            
+            if (itemsTemporarios.length === 0) {
+                alert('Adicione pelo menos um produto');
+                return;
+            }
+            
+            const cliente = {
+                id: Date.now(),
+                nome: nome,
+                items: [...itemsTemporarios],
+                pagamentos: [],
+                dataCriacao: new Date().toISOString().split('T')[0]
+            };
+            
+            clientes.push(cliente);
+            salvarDados();
+            limparFormulario();
+            renderizarClientes();
+            alert('Cliente salvo com sucesso!');
+        }
+        
+        // Limpar formulário
+        function limparFormulario() {
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('descricaoItem').value = '';
+            document.getElementById('valorItem').value = '';
+            itemsTemporarios = [];
+            renderizarItems();
+            document.getElementById('nomeCliente').focus();
+        }
+        
+        // Abrir modal para adicionar produto
+        function abrirModalProduto(clienteId) {
+            clienteEmEdicao = clienteId;
+            document.getElementById('descricaoProdutoModal').value = '';
+            document.getElementById('valorProdutoModal').value = '';
+            document.getElementById('modalAdicionarProduto').style.display = 'block';
+            document.getElementById('descricaoProdutoModal').focus();
+        }
+        
+        // Abrir modal para registrar pagamento
+        function abrirModalPagamento(clienteId) {
+            clienteEmEdicao = clienteId;
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('dataPagamentoModal').value = hoje;
+            document.getElementById('valorPagamentoModal').value = '';
+            document.getElementById('modalPagamento').style.display = 'block';
+            document.getElementById('valorPagamentoModal').focus();
+        }
+        
+        // Salvar produto no modal
+        function salvarProdutoModal() {
+            const descricao = document.getElementById('descricaoProdutoModal').value.trim();
+            const valor = parseFloat(document.getElementById('valorProdutoModal').value);
+            
+            if (!descricao || !valor || valor <= 0) {
+                alert('Preencha descrição e valor válido');
+                return;
+            }
+            
+            const cliente = clientes.find(c => c.id === clienteEmEdicao);
+            if (cliente) {
+                cliente.items.push({
+                    id: Date.now(),
+                    descricao: descricao,
+                    valor: valor
+                });
+                salvarDados();
+                renderizarClientes();
+                fecharModal('modalAdicionarProduto');
+                alert('Produto adicionado com sucesso!');
+            }
+        }
+        
+        // Salvar pagamento no modal
+        function salvarPagamentoModal() {
+            const data = document.getElementById('dataPagamentoModal').value;
+            const valor = parseFloat(document.getElementById('valorPagamentoModal').value);
+            
+            if (!data || !valor || valor <= 0) {
+                alert('Preencha data e valor válido');
+                return;
+            }
+            
+            const cliente = clientes.find(c => c.id === clienteEmEdicao);
+            if (cliente) {
+                cliente.pagamentos.push({
+                    id: Date.now(),
+                    data: data,
+                    valor: valor
+                });
+                salvarDados();
+                renderizarClientes();
+                fecharModal('modalPagamento');
+                alert('Pagamento registrado com sucesso!');
+            }
+        }
+        
+        // Fechar modal
+        function fecharModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Renderizar clientes
+        function renderizarClientes() {
+            const container = document.getElementById('listaClientes');
+            
+            if (clientes.length === 0) {
+                container.innerHTML = '<div class="empty-message">Nenhum cliente cadastrado</div>';
+                document.getElementById('summaryGeral').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('summaryGeral').style.display = 'grid';
+            
+            let html = '';
+            let totalGeral = 0;
+            let totalPago = 0;
+            
+            clientes.forEach(cliente => {
+                const clienteTotal = cliente.items.reduce((sum, item) => sum + item.valor, 0);
+                const pagamentoTotal = cliente.pagamentos.reduce((sum, pag) => sum + pag.valor, 0);
+                const saldoDevedor = clienteTotal - pagamentoTotal;
+                
+                totalGeral += clienteTotal;
+                totalPago += pagamentoTotal;
+                
+                html += `
+                    <div class="cliente-section">
+                        <div class="cliente-header">
+                            <div>
+                                <div class="cliente-nome">${cliente.nome}</div>
+                                <div class="cliente-info">Criado em: ${formatarData(cliente.dataCriacao)}</div>
+                            </div>
+                            <button class="danger" onclick="deletarCliente(${cliente.id})">Deletar</button>
+                        </div>
+                        
+                        <h3>Produtos</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th class="text-right">Valor (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cliente.items.map(item => `
+                                    <tr>
+                                        <td>${item.descricao}</td>
+                                        <td class="text-right">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr class="total-row">
+                                    <td><strong>TOTAL</strong></td>
+                                    <td class="text-right"><strong>R$ ${clienteTotal.toFixed(2).replace('.', ',')}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="button-group">
+                            <button class="secondary small" onclick="abrirModalProduto(${cliente.id})">+ Adicionar Produto</button>
+                            <button class="success small" onclick="abrirModalPagamento(${cliente.id})">💳 Registrar Pagamento</button>
+                        </div>
+                        
+                        <div class="summary" style="margin-top: 15px;">
+                            <div class="summary-box">
+                                <div class="summary-label">Total (R$)</div>
+                                <div class="summary-value" style="font-size: 16px;">R$ ${clienteTotal.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Total Pago (R$)</div>
+                                <div class="summary-value" style="font-size: 16px; color: #4CAF50;">R$ ${pagamentoTotal.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                            <div class="summary-box ${saldoDevedor > 0 ? 'alert' : ''}">
+                                <div class="summary-label">Saldo Devedor (R$)</div>
+                                <div class="summary-value" style="font-size: 16px;">R$ ${saldoDevedor.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Atualizar resumo geral
+            document.getElementById('totalClientes').textContent = clientes.length;
+            document.getElementById('totalGeral').textContent = 'R$ ' + totalGeral.toFixed(2).replace('.', ',');
+            document.getElementById('totalPago').textContent = 'R$ ' + totalPago.toFixed(2).replace('.', ',');
+            document.getElementById('saldoTotalDevedor').textContent = 'R$ ' + (totalGeral - totalPago).toFixed(2).replace('.', ',');
+        }
+        
+        // Deletar cliente
+        function deletarCliente(id) {
+            if (confirm('Tem certeza que deseja deletar este cliente?')) {
+                clientes = clientes.filter(c => c.id !== id);
+                salvarDados();
+                renderizarClientes();
+            }
+        }
+        
+        // Formatar data
+        function formatarData(data) {
+            if (!data) return '';
+            const [ano, mes, dia] = data.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+        
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal1 = document.getElementById('modalAdicionarProduto');
+            const modal2 = document.getElementById('modalPagamento');
+            if (event.target == modal1) {
+                modal1.style.display = 'none';
+            }
+            if (event.target == modal2) {
+                modal2.style.display = 'none';
+            }
+        }
+        
+        // Inicializar
+        window.addEventListener('load', function() {
+            carregarDados();
+            document.getElementById('nomeCliente').focus();
+        });
+    </script>
+</body>
+</html>
